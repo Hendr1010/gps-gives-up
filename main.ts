@@ -18,9 +18,15 @@ const LINE =
 // The gate only accepts 1-200 characters of non-blank UTF-8 text on a single
 // line, so refuse to write anything that would fail it instead of submitting
 // an invalid entry. The line is plain ASCII, so its byte length equals its
-// character length (77) — short text also wins the size tie-break.
-if (LINE.length < 1 || LINE.length > 200 || !/\S/.test(LINE)) {
-  throw new Error(`line is ${LINE.length} characters; the gate needs 1-200`);
+// character length (77) — short text also wins the size tie-break. A
+// double space would read as a typo in the device's flat voice, so reject it.
+const GATE_MAX = 200;
+
+if (LINE.length < 1 || LINE.length > GATE_MAX || !/\S/.test(LINE)) {
+  throw new Error(`line is ${LINE.length} characters; the gate needs 1-${GATE_MAX}`);
+}
+if (LINE.includes("  ")) {
+  throw new Error("line must not contain a double space");
 }
 if (LINE.includes("\n")) {
   throw new Error("line must be a single line");
